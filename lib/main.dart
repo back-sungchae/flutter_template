@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'features/login/presentation/pages/login_screen.dart';
-import 'features/home/presentation/pages/home_screen.dart';
+import 'features/login/presentation/pages/login_page.dart';
+import 'features/home/presentation/pages/home_page.dart';
 
 void main() {
   runApp(
@@ -40,12 +40,12 @@ GoRouter _buildRouter() {
       GoRoute(
         path: '/login',
         name: 'login',
-        builder: (context, state) => const LoginScreen(),
+        builder: (context, state) => const LoginPage(),
       ),
       GoRoute(
         path: '/home',
         name: 'home',
-        builder: (context, state) => const HomeScreen(),
+        builder: (context, state) => const HomePage(),
       ),
     ],
   );
