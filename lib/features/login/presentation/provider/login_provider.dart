@@ -1,25 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/entities/login_entity.dart';
-import '../../domain/usecases/login_usecase.dart';
-import '../../domain/repositories/login_repository.dart';
-import '../../../login/data/repositories_impl/login_repository_impl.dart';
+
+import '../../../../core/auth/auth_state.dart';
+import '../../data/usecase/login_usecase.dart';
+import '../../data/models/login_model.dart';
 
 class LoginState {
   final bool isLoading;
-  final LoginEntity? user;
+  final LoginModel? user;
   final String? error;
 
-  LoginState({
-    this.isLoading = false,
-    this.user,
-    this.error,
-  });
+  LoginState({this.isLoading = false, this.user, this.error});
 
-  LoginState copyWith({
-    bool? isLoading,
-    LoginEntity? user,
-    String? error,
-  }) {
+  LoginState copyWith({bool? isLoading, LoginModel? user, String? error}) {
     return LoginState(
       isLoading: isLoading ?? this.isLoading,
       user: user ?? this.user,
@@ -29,25 +21,25 @@ class LoginState {
 }
 
 final loginProvider = StateNotifierProvider<LoginNotifier, LoginState>((ref) {
-  final repo = ref.read(loginRepositoryImplProvider);
-  final usecase = LoginUseCase(repo);
-  return LoginNotifier(usecase);
+  final usecase = ref.read(loginUseCaseProvider);
+  return LoginNotifier(ref, usecase);
 });
 
 class LoginNotifier extends StateNotifier<LoginState> {
-  final LoginUseCase loginUseCase;
+  final Ref ref;
+  final LoginUseCase usecase;
 
-  LoginNotifier(this.loginUseCase) : super(LoginState());
+  LoginNotifier(this.ref, this.usecase) : super(LoginState());
 
   Future<void> login(String email, String password) async {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      final result = await loginUseCase(email, password);
+      final result = await usecase.login(email, password);
+      ref.read(authStateProvider.notifier).state = AuthStatus.authenticated;
       state = state.copyWith(isLoading: false, user: result);
     } catch (e) {
-      state =
-          state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
 }

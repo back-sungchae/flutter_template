@@ -1,22 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/network/dio_client.dart';
+
+import '../../../../core/network/dio_provider.dart';
 import '../models/login_model.dart';
 
-final loginRemoteDataSourceProvider = Provider<LoginRemoteDataSource>((ref) {
+final loginUseCaseProvider = Provider<LoginUseCase>((ref) {
   final client = ref.read(dioProvider);
-  return LoginRemoteDataSourceImpl(client);
+  return LoginUseCase(client);
 });
 
-abstract class LoginRemoteDataSource {
-  Future<LoginModel> login(String email, String password);
-}
-
-class LoginRemoteDataSourceImpl implements LoginRemoteDataSource {
+class LoginUseCase {
   final HttpClient client;
 
-  LoginRemoteDataSourceImpl(this.client);
+  LoginUseCase(this.client);
 
-  @override
   Future<LoginModel> login(String email, String password) async {
     final response = await client.post(
       "/user/login",
@@ -29,4 +25,3 @@ class LoginRemoteDataSourceImpl implements LoginRemoteDataSource {
     return LoginModel.fromJson(response.data);
   }
 }
-

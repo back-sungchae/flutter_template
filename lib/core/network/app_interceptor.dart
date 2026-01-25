@@ -23,19 +23,19 @@ final appInterceptorProvider = Provider<InterceptorsWrapper>((ref) {
   // 단순 플래그: 한 요청 내에서만 사용
   bool isRefreshing = false;
 
-  Future<void> refreshToken() async {
+  Future<void> refreshTokens() async {
     if (isRefreshing) return;
     isRefreshing = true;
 
     try {
-      final refreshToken = await tokenStore.readRefreshToken();
-      if (refreshToken == null) {
+      final refreshTokenValue = await tokenStore.readRefreshToken();
+      if (refreshTokenValue == null) {
         throw Exception('No refresh token');
       }
 
       final res = await refreshDio.post(
         '/auth/refresh',
-        data: {'refreshToken': refreshToken},
+        data: {'refreshToken': refreshTokenValue},
       );
 
       final newAccess = res.data['accessToken'] as String?;
@@ -74,7 +74,7 @@ final appInterceptorProvider = Provider<InterceptorsWrapper>((ref) {
 
         try {
           // 1) 토큰 재발급 시도
-          await refreshToken();
+          await refreshTokens();
 
           // 2) 새 accessToken으로 원래 요청 다시 보내기
           final newAccess = await tokenStore.readAccessToken();

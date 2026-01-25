@@ -1,15 +1,13 @@
-import '../../domain/entities/login_entity.dart';
+class LoginModel {
+  final String email;
+  final String token;
 
-class LoginModel extends LoginEntity {
   LoginModel({
-    required String email,
-    required String token,
-  }) : super(email: email, token: token);
+    required this.email,
+    required this.token,
+  });
 
   factory LoginModel.fromJson(Map<String, dynamic> json) {
-    return LoginModel(
-      email: json['email'],
-      token: json['token'],
-    );
+    return LoginModel(email: json['email'], token: json['token']);
   }
 }
